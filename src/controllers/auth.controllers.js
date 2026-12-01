@@ -1,208 +1,142 @@
+import { CURRENT_USER_KEY, USERS_KEY } from "../constants";
+import { isValidEmail, notify, readStorage, writeStorage } from "../utils/helpers";
+
+const getUsers = () => readStorage(USERS_KEY, [])
+
 export const handleLoginValidation = (email, password, toast) => {
     if (!email) {
-        toast({
-            title: "Email is required.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Email is required.", "error")
     }
-    else if (!email.includes('@') || !email.includes('.') || email.includes('@.')
-        || email.startsWith("@") || email.length < 5) {
-        toast({
-            title: "Invalid email.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+    else if (!isValidEmail(email)) {
+        notify(toast, "Invalid email.", "error")
     }
     else if (!password) {
-        toast({
-            title: "Password is required.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Password is required.", "error")
     }
     else return true;
 }
 
 export const loginUser = (email, password, toast, setAuth) => {
-    let users = JSON.parse(localStorage.getItem('sfqwyr329rirdhkweflewjorfhiw')) || []
-    let user = users.find(ele => ele.email === email && ele.password === password);
+    const user = getUsers().find(ele => ele.email === email && ele.password === password);
     if (!user) {
-        toast({
-            title: "Wrong email or password.",
-            duration: 2000,
-            isClosable: true,
-            status: "error",
-            position: "top"
-        })
+        notify(toast, "Wrong email or password.", "error")
+        return;
     }
-    else {
-        toast({
-            title: "Login successful.",
-            duration: 2000,
-            isClosable: true,
-            status: "success",
-            position: "top"
-        })
-        localStorage.setItem('sadudqw029e2qop;w9rq0qw0w-12928e', JSON.stringify(user))
-        setAuth({ isAuth: true, user })
-    }
+    notify(toast, "Login successful.", "success")
+    writeStorage(CURRENT_USER_KEY, user)
+    setAuth({ isAuth: true, user })
 }
 
 export const handleSignupValidation = (fName, lName, email, password, toast) => {
     if (!fName || !lName) {
-        toast({
-            title: "Name is required.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Name is required.", "error")
     }
     else if (!email) {
-        toast({
-            title: "Email is required.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Email is required.", "error")
     }
-    else if (!email.includes('@') || !email.includes('.') || email.includes('@.')
-        || email.startsWith("@") || email.length < 5) {
-        toast({
-            title: "Invalid email.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+    else if (!isValidEmail(email)) {
+        notify(toast, "Invalid email.", "error")
     }
     else if (!password) {
-        toast({
-            title: "Password is required.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Password is required.", "error")
     }
     else if (password.length < 8) {
-        toast({
-            title: "Weak password.",
-            description: "It must have at least 8 characters.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Weak password.", "error", "It must have at least 8 characters.")
     }
     else return true;
 }
 
 export const signupUser = (fName, lName, email, password, toast, setAuth) => {
-    let users = JSON.parse(localStorage.getItem('sfqwyr329rirdhkweflewjorfhiw')) || []
-    let check = users.find((ele) => ele.email === email);
-    if (check) {
-        toast({
-            title: "Email is already registered.",
-            duration: 2000,
-            isClosable: true,
-            status: "error",
-            position: "top"
-        })
+    const users = getUsers();
+    if (users.find((ele) => ele.email === email)) {
+        notify(toast, "Email is already registered.", "error")
+        return;
     }
-    else {
-        toast({
-            title: "Account created.",
-            duration: 2000,
-            isClosable: true,
-            status: "success",
-            position: "top"
-        })
-        let user = { fName, lName, email, password }
-        localStorage.setItem('sadudqw029e2qop;w9rq0qw0w-12928e', JSON.stringify(user))
-        users.push(user);
-        localStorage.setItem('sfqwyr329rirdhkweflewjorfhiw', JSON.stringify(users));
-        setAuth({ isAuth: true, user })
-    }
+    const user = { fName, lName, email, password }
+    users.push(user);
+    writeStorage(USERS_KEY, users)
+    writeStorage(CURRENT_USER_KEY, user)
+    notify(toast, "Account created.", "success")
+    setAuth({ isAuth: true, user })
 }
 
 export const checkUser = () => {
-    let users = JSON.parse(localStorage.getItem('sfqwyr329rirdhkweflewjorfhiw')) || []
-    let user = JSON.parse(localStorage.getItem('sadudqw029e2qop;w9rq0qw0w-12928e')) || {};
-    let check = users.filter((ele) => ele.email === user.email && ele.password === user.password && ele.fName === user.fName && ele.lName === user.lName);
-    if (!check.length) {
+    const user = readStorage(CURRENT_USER_KEY, {});
+    const found = getUsers().find((ele) => ele.email === user.email && ele.password === user.password);
+    if (!found) {
         return { isAuth: false, user: {} }
     }
-    else {
-        return { isAuth: true, user }
-    }
+    return { isAuth: true, user: found }
 }
 
 export const logout = (toast, setAuth) => {
-    localStorage.removeItem('sadudqw029e2qop;w9rq0qw0w-12928e')
-    toast({
-        title: "Logged out!",
-        status: "info",
-        duration: 2000,
-        isClosable: true,
-        position: "top"
-    })
+    localStorage.removeItem(CURRENT_USER_KEY)
+    notify(toast, "Logged out!", "info")
     setAuth({ isAuth: false, user: {} })
 }
 
 export const verifyEmail = (email, toast) => {
-    let users = JSON.parse(localStorage.getItem('sfqwyr329rirdhkweflewjorfhiw')) || []
-    let check = users.find((ele) => ele.email === email);
-    if (!check) {
-        toast({
-            title: "No account found with this email.",
-            duration: 2000,
-            isClosable: true,
-            status: "error",
-            position: "top"
-        })
+    if (!getUsers().find((ele) => ele.email === email)) {
+        notify(toast, "No account found with this email.", "error")
     }
     else return true;
 }
 
 export const changePassword = (email, password, toast) => {
-    let users = JSON.parse(localStorage.getItem('sfqwyr329rirdhkweflewjorfhiw')) || []
     if (password.length < 8) {
-        toast({
-            title: "Weak password.",
-            description: "It must have at least 8 characters.",
-            status: "error",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
+        notify(toast, "Weak password.", "error", "It must have at least 8 characters.")
+        return;
     }
-    else {
-        users = users.map((ele) => {
-            if (ele.email === email) {
-                return {
-                    ...ele,
-                    password
-                }
-            }
-            else return ele;
-        })
-        localStorage.setItem('sfqwyr329rirdhkweflewjorfhiw', JSON.stringify(users));
-        toast({
-            title: "Password updated!",
-            status: "info",
-            duration: 2000,
-            isClosable: true,
-            position: "top"
-        })
-        return true;
+    const users = getUsers().map((ele) => ele.email === email ? { ...ele, password } : ele)
+    writeStorage(USERS_KEY, users)
+    notify(toast, "Password updated!", "success")
+    return true;
+}
+
+// used on the account page
+export const updateProfile = (oldEmail, changes, toast, setAuth) => {
+    if (!changes.fName || !changes.lName) {
+        notify(toast, "Name is required.", "error")
+        return;
     }
+    if (!isValidEmail(changes.email)) {
+        notify(toast, "Invalid email.", "error")
+        return;
+    }
+    const users = getUsers();
+    if (changes.email !== oldEmail && users.find((ele) => ele.email === changes.email)) {
+        notify(toast, "That email is already used.", "error")
+        return;
+    }
+    let updated = null;
+    const newUsers = users.map((ele) => {
+        if (ele.email === oldEmail) {
+            updated = { ...ele, ...changes }
+            return updated
+        }
+        return ele
+    })
+    writeStorage(USERS_KEY, newUsers)
+    writeStorage(CURRENT_USER_KEY, updated)
+    setAuth({ isAuth: true, user: updated })
+    notify(toast, "Profile updated.", "success")
+    return true;
+}
+
+export const changeOwnPassword = (user, oldPassword, newPassword, toast, setAuth) => {
+    if (oldPassword !== user.password) {
+        notify(toast, "Current password is wrong.", "error")
+        return;
+    }
+    if (newPassword.length < 8) {
+        notify(toast, "Weak password.", "error", "It must have at least 8 characters.")
+        return;
+    }
+    const users = getUsers().map((ele) => ele.email === user.email ? { ...ele, password: newPassword } : ele)
+    const updated = { ...user, password: newPassword }
+    writeStorage(USERS_KEY, users)
+    writeStorage(CURRENT_USER_KEY, updated)
+    setAuth({ isAuth: true, user: updated })
+    notify(toast, "Password changed.", "success")
+    return true;
 }

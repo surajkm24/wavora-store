@@ -1,14 +1,29 @@
-export const shop = {
-    first: ["True Wireless Earbuds", 'Wired Headphones', 'Home Audio', 'Smart Watches', 'Misfit', 'Rock In India'],
-    second: ['Wireless Headphones', 'Wireless Speakers', 'Mobile Accessories', 'TRebel', 'Gift Card', 'Earn Rs.100']
-}
-
-export const help = {
-    first: ['Track Your Order', 'Return Policy', 'Bulk Orders', 'Why Buy Direct'],
-    second: ['Warranty & Support', 'Service Centers', 'FAQs']
-}
-
-export const company = {
-    first: ["About boAt", 'Read Our Blog', 'Security', 'Privacy Policy', 'Social Responsibility'],
-    second: ['News', 'Careers', 'Terms of Service', 'Investor Relations', 'Warranty Policy']
-}
+export const footerLinks = [
+    {
+        title: 'Shop',
+        links: [
+            { label: 'Headphones', to: '/products/headphones' },
+            { label: 'Earbuds', to: '/products/earbuds' },
+            { label: 'Earphones', to: '/products/earphones' },
+            { label: 'Neckbands', to: '/products/neckbands' },
+            { label: 'All Products', to: '/products' },
+        ]
+    },
+    {
+        title: 'Help',
+        links: [
+            { label: 'My Orders', to: '/orders' },
+            { label: 'Shipping & Returns', to: '/shipping-returns' },
+            { label: 'FAQs', to: '/faq' },
+            { label: 'Contact Us', to: '/contact' },
+        ]
+    },
+    {
+        title: 'Company',
+        links: [
+            { label: 'About Wavora', to: '/about' },
+            { label: 'Privacy Policy', to: '/privacy-policy' },
+            { label: 'Terms of Service', to: '/terms' },
+        ]
+    },
+]

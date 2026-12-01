@@ -1,21 +1,10 @@
+import { isValidEmail, notify } from "../utils/helpers";
+
 export const subscribeForEmails = (email, toast) => {
-    if (!email || !email.includes('@') || !email.includes('.') || email.includes('@.')
-        || email.startsWith("@") || email.length < 5) {
-        toast({
-            title: "Invalid email!",
-            duration: 1500,
-            isClosable: true,
-            status: "error",
-            position: "top"
-        })
+    if (!isValidEmail(email)) {
+        notify(toast, "Invalid email!", "error")
+        return false;
     }
-    else {
-        toast({
-            title: "Subscribed successfully.",
-            status: "success",
-            duration: 1500,
-            position: 'top',
-            isClosable: true
-        })
-    }
+    notify(toast, "Subscribed successfully.", "success")
+    return true;
 }

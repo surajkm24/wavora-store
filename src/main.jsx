@@ -1,16 +1,21 @@
-import { ChakraProvider, theme } from '@chakra-ui/react'
+import { ChakraProvider, ColorModeScript } from '@chakra-ui/react'
 import React from 'react'
 import ReactDOM from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
 import { AuthContextProvider } from './Context/AuthContext'
+import { ShopContextProvider } from './Context/ShopContext'
+import { theme } from './theme'
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>
+    <ColorModeScript initialColorMode={theme.config.initialColorMode} />
     <BrowserRouter>
       <ChakraProvider theme={theme}>
         <AuthContextProvider>
-          <App />
+          <ShopContextProvider>
+            <App />
+          </ShopContextProvider>
         </AuthContextProvider>
       </ChakraProvider>
     </BrowserRouter>

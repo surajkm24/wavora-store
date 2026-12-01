@@ -1,43 +1,56 @@
-import { Box, Flex, Heading, Text } from "@chakra-ui/react"
+import { Button, Flex, Input, Text, VStack, useToast } from "@chakra-ui/react"
 import { useState } from "react"
-import { Link, Navigate } from "react-router-dom"
-import { Email } from "../Components/ForgotPassword/Email"
-import { Password } from "../Components/ForgotPassword/Password"
+import { Link, Navigate, useNavigate } from "react-router-dom"
+import { AuthCard } from "../Components/AuthCard"
+import { PasswordInput } from "../Components/PasswordInput"
 import { useAuth } from "../Context/AuthContext"
+import { changePassword, verifyEmail } from "../controllers/auth.controllers"
 
 export const ForgotPassword = () => {
     const [{ email, password }, setData] = useState({ email: "", password: "" })
     const [emailVerified, setEmailVerified] = useState(false)
     const { auth } = useAuth();
+    const toast = useToast();
+    const navigate = useNavigate();
 
     if (auth.isAuth) {
         return <Navigate to='/' />
     }
+
+    const handleEmail = (e) => {
+        e.preventDefault();
+        if (verifyEmail(email, toast)) setEmailVerified(true)
+    }
+
+    const handlePassword = (e) => {
+        e.preventDefault();
+        if (changePassword(email, password, toast)) navigate('/login')
+    }
+
     return (
-        <Box px={{ base: "10px", sm: "15px", md: "20px", lg: "30px", xl: "45px" }} >
-            <Heading textAlign='center' my='15px'
-                fontSize={{ base: "25px", sm: "28px", md: "35px", lg: "40px" }}>
-                Recover Password
-            </Heading>
-            <Text textAlign='center' pb='20px'>
-                {!emailVerified ? "Please enter your e-mail:" : (
-                    "Enter new password:"
-                )}
-            </Text>
-            <Box>
-                {emailVerified ? (
-                    <Password email={email} setData={setData} password={password} />
-                ) : (
-                    <Email email={email} setData={setData} setEmailVerified={setEmailVerified}
-                    />
-                )}
-            </Box>
-            <Flex justify='center' my='15px' gap='5px' wrap='wrap' opacity='0.8'>
-                <Text>Remember password?</Text>
-                <Link to='/login'>
-                    <Text textDecoration='underline'>Back to login</Text>
-                </Link>
+        <AuthCard title='Recover password'
+            subtitle={emailVerified ? "Choose a new password for your account." : "Enter the email you signed up with."}>
+            {emailVerified ? (
+                <form onSubmit={handlePassword}>
+                    <VStack spacing={4}>
+                        <PasswordInput placeholder='New password (min 8 characters)' value={password}
+                            onChange={(e) => setData(prev => ({ ...prev, password: e.target.value.trim() }))} />
+                        <Button w='100%' size='lg' type='submit'>Update password</Button>
+                    </VStack>
+                </form>
+            ) : (
+                <form onSubmit={handleEmail}>
+                    <VStack spacing={4}>
+                        <Input placeholder='Email address' type='email' value={email} required
+                            onChange={(e) => setData(prev => ({ ...prev, email: e.target.value.trim() }))} />
+                        <Button w='100%' size='lg' type='submit'>Continue</Button>
+                    </VStack>
+                </form>
+            )}
+            <Flex justify='center' mt='20px' gap='6px' fontSize='14px'>
+                <Text color='ink.muted'>Remembered it?</Text>
+                <Text as={Link} to='/login' color='brand.300' fontWeight={600}>Back to login</Text>
             </Flex>
-        </Box>
+        </AuthCard>
     )
 }
